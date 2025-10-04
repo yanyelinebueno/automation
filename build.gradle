@@ -1,0 +1,57 @@
+buildscript {
+    ext {
+        serenityGradlePluginVersion = '2.4.34'
+    }
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath "net.serenity-bdd:serenity-gradle-plugin:$serenityGradlePluginVersion"
+    }
+}
+
+apply plugin: 'java'
+apply plugin: 'net.serenity-bdd.aggregator'
+
+group = 'com.company.automation'
+version = '1.0.0-SNAPSHOT'
+description = 'Serenity Screenplay Automation'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    serenityVersion = '4.1.20'
+    serenityCucumberVersion = '4.1.20'
+}
+
+dependencies {
+    testImplementation "net.serenity-bdd:serenity-core:$serenityVersion"
+    testImplementation "net.serenity-bdd:serenity-junit:$serenityVersion"
+    testImplementation "net.serenity-bdd:serenity-screenplay:$serenityVersion"
+    testImplementation "net.serenity-bdd:serenity-screenplay-webdriver:$serenityVersion"
+    testImplementation "net.serenity-bdd:serenity-ensure:$serenityVersion"
+    testImplementation "net.serenity-bdd:serenity-cucumber:$serenityCucumberVersion"
+
+    testImplementation "org.assertj:assertj-core:3.24.2"
+    testImplementation "junit:junit:4.13.2"
+}
+
+serenity {
+    reports = ['single-page-html']
+}
+
+tasks.withType(Test).configureEach {
+    useJUnit()
+    systemProperty 'cucumber.publish.quiet', 'true'
+}
+
+tasks.named('test') {
+    finalizedBy tasks.named('aggregate')
+}
